@@ -1,0 +1,23 @@
+THE DRIFTER PO POLSKU
+Nieoficjalne, fanowskie spolszczenie, wersja 1.0
+
+Ta paczka działa bez internetu: spolszczenie leży w folderze "pobierz" obok programu.
+
+INSTALACJA
+1. Rozpakuj cały ZIP. Nie przenoś samego pliku exe.
+2. Zamknij grę.
+3. Uruchom Spolszczenie-The-Drifter.exe i kliknij Zainstaluj.
+4. Gra powinna ruszyć po polsku. Jeśli nie, w ustawieniach gry wybierz język Polski.
+
+USUWANIE
+Kliknij "Usuń spolszczenie" w programie. Oryginalne pliki gry wracają co do bajta.
+Potrzebne do tego kopie leżą w TheDrifter_Data i mają końcówkę .oryginal. Nie kasuj ich.
+Grę zawsze można też naprawić na Steamie: Właściwości > Zainstalowane pliki > Sprawdź spójność plików.
+
+AKTUALIZACJE
+Program z tej paczki bierze pliki z folderu "pobierz", więc sam nie widzi nowych wersji.
+Nowe wersje: https://github.com/dziadersgra/the-drifter-pl
+
+Spolszczenie powstało do wersji 1.1.5 ze Steama.
+Tłumaczenie powstało z pomocą AI (Claude). Całej gry po polsku nikt jeszcze nie przeszedł.
+Projekt fanowski, niezwiązany z Powerhoof. Potrzebna jest własna kopia gry.

@@ -1,0 +1,16 @@
+{
+  "tytul": "The Drifter",
+  "adres": "https://raw.githubusercontent.com/dziadersgra/the-drifter-pl/main/pobierz/",
+  "paczka": "spolszczenie.zip",
+  "projekt": "https://github.com/dziadersgra/the-drifter-pl",
+  "steam": 1170570,
+  "foldery": [
+    "The Drifter"
+  ],
+  "program": "TheDrifter.exe",
+  "plikGry": "TheDrifter_Data/sharedassets1.assets",
+  "plikZnacznika": "spolszczenie-pl.json",
+  "daneProgramu": "SpolszczenieTheDrifter",
+  "poInstalacji": "Gra powinna od razu ruszyć po polsku. Jeśli nie, w ustawieniach gry wybierz język Polski.",
+  "wlasciciel": "Projekt niezwiązany z Powerhoof. Potrzebna jest własna kopia gry."
+}

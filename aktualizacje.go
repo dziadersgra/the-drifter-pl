@@ -1,0 +1,161 @@
+package main
+
+// Aktualizacje: launcher czyta z GitHuba wersja.json i pobiera opisaną tam łatkę.
+// Sam nie ma w sobie spolszczenia, więc nowa łatka nie wymaga nowego launchera.
+// Do testów: jeśli obok launchera leży folder "pobierz" z plikiem wersja.json, bierze pliki stamtąd.
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"time"
+)
+
+const (
+	plikWersji   = "wersja.json"
+	limitPliku   = 60 << 20
+	czasWersji   = 6 * time.Second
+	czasBezruchu = 30 * time.Second // tyle pobieranie może stać w miejscu
+)
+
+// Zmienna, a nie stała, żeby testy mogły podstawić własny serwer.
+var adresPobierania = gra.Adres
+
+var (
+	errPobieranie = errors.New("nie udało się pobrać aktualizacji")
+	errSuma       = errors.New("pobrany plik nie zgadza się z opisem wersji")
+	reWersja      = regexp.MustCompile(`^\d+(\.\d+){0,3}$`)
+	reSuma        = regexp.MustCompile(`^[0-9a-f]{64}$`)
+)
+
+// wydanie to jedna wersja spolszczenia, opisana w wersja.json.
+type wydanie struct {
+	Wersja   string `json:"wersja"`
+	Sha256   string `json:"sha256"`   // suma paczki z łatką
+	Zmiany   string `json:"zmiany"`   // jedno zdanie o nowościach, pokazywane graczom
+	Launcher string `json:"launcher"` // najstarszy launcher, którego warto jeszcze używać
+
+	dane []byte // puste, dopóki łatka nie jest pobrana
+}
+
+// znane mówi, czy udało się odczytać opis najnowszej wersji.
+func (w wydanie) znane() bool { return w.Sha256 != "" }
+
+// folderTestowy zwraca folder "pobierz" obok launchera, jeśli jest w nim opis wersji.
+var folderTestowy = func() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	d := filepath.Join(filepath.Dir(exe), "pobierz")
+	if _, err := os.Stat(filepath.Join(d, plikWersji)); err != nil {
+		return ""
+	}
+	return d
+}
+
+func pobierz(ctx context.Context, plik string, postep func(int)) ([]byte, error) {
+	if d := folderTestowy(); d != "" {
+		b, err := os.ReadFile(filepath.Join(d, plik))
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", errPobieranie, err)
+		}
+		return b, nil
+	}
+	ctx, stop := context.WithCancel(ctx)
+	defer stop()
+	stoper := time.AfterFunc(czasBezruchu, stop)
+	defer stoper.Stop()
+	r, err := http.NewRequestWithContext(ctx, http.MethodGet, adresPobierania+plik, nil)
+	if err != nil {
+		return nil, err
+	}
+	o, err := http.DefaultClient.Do(r)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", errPobieranie, err)
+	}
+	defer o.Body.Close()
+	if o.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("%w: %s", errPobieranie, o.Status)
+	}
+	var b bytes.Buffer
+	ostatni := -1
+	for {
+		n, err := io.CopyN(&b, o.Body, 64<<10)
+		if n > 0 {
+			stoper.Reset(czasBezruchu)
+		}
+		if b.Len() > limitPliku {
+			return nil, fmt.Errorf("%w: za duży plik", errPobieranie)
+		}
+		if o.ContentLength > 0 && postep != nil {
+			if p := int(int64(b.Len()) * 100 / o.ContentLength); p != ostatni {
+				ostatni = p
+				postep(p)
+			}
+		}
+		if err == io.EOF {
+			return b.Bytes(), nil
+		}
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", errPobieranie, err)
+		}
+	}
+}
+
+// najnowsze odczytuje z GitHuba opis najnowszego wydania. Przy błędzie wydanie jest nieznane.
+func najnowsze() (wydanie, error) {
+	ctx, stop := context.WithTimeout(context.Background(), czasWersji)
+	defer stop()
+	b, err := pobierz(ctx, plikWersji, nil)
+	if err != nil {
+		return wydanie{}, err
+	}
+	var w wydanie
+	if err := json.Unmarshal(b, &w); err != nil || !reWersja.MatchString(w.Wersja) || !reSuma.MatchString(w.Sha256) {
+		return wydanie{}, fmt.Errorf("%w: zły opis wersji", errPobieranie)
+	}
+	return w, nil
+}
+
+// pobrane uzupełnia wydanie o łatkę i sprawdza jej sumę.
+func pobrane(w wydanie, postep func(int)) (wydanie, error) {
+	if !w.znane() {
+		return w, errPobieranie
+	}
+	if w.dane != nil {
+		return w, nil
+	}
+	b, err := pobierz(context.Background(), gra.Paczka, postep)
+	if err != nil {
+		return w, err
+	}
+	if suma(b) != w.Sha256 {
+		return w, errSuma
+	}
+	w.dane = b
+	return w, nil
+}
+
+// wgraj pobiera wydanie cel i instaluje je. Gdy coś się nie uda, w grze zostaje to, co było.
+func wgraj(dir string, cel wydanie, postep func(int)) error {
+	stan, err := sprawdz(dir, cel)
+	if err != nil {
+		return err
+	}
+	if stan == stanNowsze {
+		return errNowsza
+	}
+	w, err := pobrane(cel, postep)
+	if err != nil {
+		return err
+	}
+	return instaluj(dir, w)
+}

@@ -1,0 +1,49 @@
+/* Wygląd launchera. Kolory są tutaj, obrazki obok: logo.png i naglowek.png (215x67, rozciągane 4x). */
+:root { --tlo:#0f1f2b; --ciemne:#091219; --krem:#fbeedd; --blady:#93b0b8; --pomarancz:#ff8a3c; --zolty:#ffb03a;
+  --p1:#2b5563; --p2:#3f7c8a; }
+@font-face { font-family:Tytul; src:url("Bungee-Regular.ttf"); }
+@font-face { font-family:Tekst; src:url("JetBrainsMono.ttf"); font-weight:100 800; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+html,body { height:100%; }
+body { display:flex; flex-direction:column; min-height:674px; color:var(--krem); background:var(--tlo);
+  font:15px/1.5 Tekst,monospace; user-select:none; cursor:default; }
+
+header { position:relative; height:268px; flex:none; }
+.obraz { position:absolute; inset:0; background:url("naglowek.png") left bottom/860px 268px no-repeat; image-rendering:pixelated; }
+.logo { position:absolute; left:32px; top:16px; height:144px; }
+h1 { position:absolute; left:146px; top:20px; font:400 37px/1.08 Tytul,sans-serif; }
+h1 { text-shadow:3px 3px 0 var(--ciemne); }
+h1 b { font-weight:400; }
+h1 span { display:block; color:var(--pomarancz); }
+
+main { flex:1; padding:18px 32px 14px; }
+.gora { display:flex; gap:24px; align-items:flex-start; justify-content:space-between; }
+.opis { min-width:0; }
+h2 { font-size:20px; font-weight:800; line-height:1.3; }
+#folder { color:var(--blady); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#komunikat { user-select:text; overflow-wrap:anywhere; min-height:45px; margin:10px 0 12px; }
+#komunikat.blad { color:#ffb060; }
+.przyciski { display:flex; gap:12px; }
+.nota { margin-top:12px; font-size:13px; color:var(--blady); }
+.kawa { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-top:14px; padding:12px 18px; background:#0a171f; border:1px solid #26505e; border-radius:12px; color:#fde69e; }
+.kawa p { margin-top:3px; font-size:13px; color:#d0bd90; }
+.kawa button { flex:none; background:#fde69e; border-color:#fde69e; color:#091219; font-size:14px; font-weight:800; border-radius:8px; }
+.kawa button:hover { background:#fff3cd; border-color:#fff3cd; }
+.nota b { color:var(--krem); font-weight:700; }
+
+button { font:700 15px Tekst,monospace; color:var(--krem); background:transparent; border:2px solid var(--p2); border-radius:10px; padding:11px 20px; cursor:pointer; white-space:nowrap; }
+button:hover:not(:disabled) { border-color:var(--pomarancz); }
+button:focus-visible { outline:3px solid var(--krem); outline-offset:2px; }
+button:disabled { opacity:.45; cursor:default; }
+.glowny { background:var(--zolty); border-color:var(--zolty); color:var(--tlo); font-weight:800; min-width:190px; }
+.glowny:hover:not(:disabled) { background:#ffd083; border-color:#ffd083; }
+.maly { font-size:13px; padding:6px 14px; }
+.link { margin-left:auto; padding:11px 0; border-color:transparent; color:var(--blady); font-size:13px; font-weight:500; text-decoration:underline; text-underline-offset:4px; }
+.link:hover:not(:disabled) { border-color:transparent; color:var(--krem); }
+.wtekscie { padding:0; border:0; border-radius:3px; color:var(--zolty); font-size:13px; text-decoration:underline; text-underline-offset:3px; }
+.strona { background:#b8401f; border-color:#b8401f; color:#fff; }
+
+footer { flex:none; display:flex; align-items:center; gap:12px; padding:11px 32px; background:var(--ciemne); border-top:3px solid var(--p1); font-size:13px; }
+footer span { margin-right:auto; }
+footer b { color:var(--pomarancz); }
